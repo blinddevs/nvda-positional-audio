@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Positional audio engine</title>
+</head>
+<body>
+<h1>Positional audio engine</h1>
+<p>This add-on gives NVDA real positional audio: a sound can be placed left, right, in front, behind, above, below, near or far, and it is rendered with HRTF so it is heard over ordinary headphones the way it would be heard in a room.</p>
+<p>NVDA's own sound support only pans a sound left or right. That is why game add-ons in the store are mostly puzzles. With this add-on a sound has a position in space, so action games inside NVDA become possible.</p>
+
+<h2>What you can do</h2>
+<ul>
+<li><strong>NVDA+alt+p</strong> or Tools menu, Positional audio demo: opens a small game. A drone circles you at different heights. Turn with the left and right arrows, aim with up and down, and press space when it sounds straight ahead. A tick tells you that you are on target. Escape quits.</li>
+<li><strong>NVDA+alt+shift+p</strong> or Tools menu, Positional audio check: a sound circles you, then goes over your head and under your feet, so you can hear whether your headphones reproduce the space.</li>
+</ul>
+
+<h2>For add-on developers</h2>
+<p>The engine is a Python module in this add-on. Any add-on can use it:</p>
+<pre>
+from globalPlugins.positionalAudio import engine as pa
+
+pa.init()
+hum = pa.load("hum.wav")            # mono wav, any sample rate
+voice = hum.play(x=2.0, y=0.0, z=0.0, loop=True)
+voice.move(x=0.0, y=2.0, z=1.0)     # move it while it plays
+pa.listener.set_pose(yaw=90.0)      # turn the listener to face east
+voice.stop()
+pa.shutdown()
+</pre>
+<p>Coordinates are in metres: x is right, y is forward, z is up. Yaw is in degrees clockwise from straight ahead, pitch is degrees up or down. There are also <code>move_by</code>, <code>gain</code>, <code>pitch</code>, <code>listener.move_by</code>, <code>listener.turn</code> and <code>set_distance_model</code>.</p>
+<p>Sounds must be mono; stereo files are folded down to mono, because a stereo buffer cannot be placed in space.</p>
+
+<h2>Requirements</h2>
+<ul>
+<li>Headphones. Positional audio over speakers still pans, but the sense of front, back and height needs headphones.</li>
+<li>Sound split off. If NVDA's sound split is on, other audio can be pushed into one ear and the panning is lost. The add-on warns you when it notices.</li>
+</ul>
+
+<h2>Credits</h2>
+<p>Spatialisation by OpenAL Soft (LGPL 2 or later), bundled unmodified. The engine code of this add-on is MIT licensed.</p>
+</body>
+</html>
