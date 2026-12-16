@@ -3,3 +3,4 @@ __pycache__/
 dist/
 *.wav
 *.wav.ini
+tests/.nvda_src/

@@ -7,14 +7,18 @@ and publishes the engine so other add-ons can place sounds in space:
     from globalPlugins.positionalAudio import engine as pa
 """
 
-import builtins
-
 import addonHandler
 
 addonHandler.initTranslation()
-# initTranslation() installs gettext as the builtin _; keep a fallback so the
-# module still imports when it is loaded outside NVDA (the tests do that).
-_ = builtins.__dict__.get("_", lambda message: message)
+# initTranslation() installs _ (and ngettext, pgettext) into *this module's*
+# globals. Outside NVDA it is a stub and installs nothing, so fall back to a
+# pass-through rather than overwriting whatever NVDA installed.
+try:
+	_
+except NameError:
+
+	def _(message):
+		return message
 
 import globalPluginHandler
 import gui

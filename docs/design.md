@@ -153,6 +153,45 @@ real positional cues:
   `test_yaw_only_player_cannot_lock_an_elevated_target` encodes that the game
   cannot be won without aiming up and down.
 
+## Loading inside NVDA
+
+There is no Windows here, so the add-on could not be run by a real NVDA. What
+was done instead, in two layers:
+
+1. **NVDA's own loader, on the built package** (`tests/test_nvda_load.py`).
+   The `.nvda-addon` is unzipped the way NVDA installs it, its
+   `globalPlugins/positionalAudio` folder is put on the `globalPlugins` package
+   path the way `addDirsToPythonPackagePath` does, and then NVDA's real
+   `globalPluginHandler.py`, `scriptHandler.py`, `baseObject.py` and
+   `garbageHandler.py` from `release-2026.3.2` are imported and run. That real
+   loader finds the plugin, instantiates it, applies the real `script`
+   decorator to both scripts, starts the engine with HRTF enabled, opens the
+   demo and logs nothing. Only the Windows and GUI modules underneath are
+   faked.
+2. **A source audit of every NVDA symbol used** (`tests/audit_nvda_api.py`),
+   run against `release-2026.3.2` and `master`: `gui.mainFrame`,
+   `sysTrayIcon.toolsMenu`, `ui.message`, `speech.speakMessage`,
+   `speech.cancelSpeech`, `scriptHandler.script` and its `description` and
+   `gesture` parameters, `scriptCategory`, `config.conf["audio"]
+   ["soundSplitState"]`, `globalPluginHandler.GlobalPlugin`,
+   `addonHandler.initTranslation`, and the manifest fields NVDA reads.
+
+That audit paid for itself immediately. In current NVDA, `initTranslation()`
+installs `_` and the `ngettext` family into the **calling module's globals**,
+not into builtins. An earlier version of this add-on read the fallback from
+`builtins` and assigned it to `_` afterwards, which would have replaced NVDA's
+translation function with a pass-through on every real install. The fallback is
+now defined only when `_` is missing, which is the case outside NVDA.
+
+A second finding from doing this against two branches: `master` has moved to
+lazy annotations (`baseObject.py` refers to a name defined later in the file),
+so it will not import on Python 3.13 the way the release does. Auditing against
+the release branch is the meaningful check; `master` is kept as an early
+warning.
+
+What this still cannot prove: that NVDA's wx GUI creates the demo window, that
+NVDA's audio session mixes with ours on Windows, and that anything is audible.
+
 ## Testing approach
 
 `ALSOFT_DRIVERS=wave` makes OpenAL Soft write its output to a wav file instead

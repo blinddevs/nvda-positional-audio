@@ -117,16 +117,31 @@ Also verified:
 
 - `soft_oal.dll` for Win64 is a 64-bit binary (PE machine 0x8664, 2.9 MB) and
   exports all 19 OpenAL functions the engine calls. Same for Win32.
-- The plugin loads, starts the engine with HRTF enabled, opens the demo, plays
-  the game loop, scores a hit for a player who turns and aims, scores nothing
-  for a player who can only turn, and shuts everything down again
-  (`tests/test_plugin.py`, 9 tests, NVDA and wx stubbed, real engine).
+- **Loaded by NVDA's own loader.** The built `.nvda-addon` is unpacked like an
+  install, and `globalPluginHandler.listPlugins()` and `initialize()` from the
+  NVDA `release-2026.3.2` source find the plugin, instantiate it, register both
+  gestures through the real `scriptHandler` decorator, start the engine with
+  HRTF enabled, open the demo, and log nothing. `terminate()` releases the
+  device (`tests/test_nvda_load.py`). The loader, the decorator and
+  `baseObject` are NVDA's real files; only the Windows and GUI surface under
+  them is faked.
+- Every NVDA symbol the add-on touches exists with a compatible signature in
+  both `release-2026.3.2` and `master` (`tests/audit_nvda_api.py`, 23 checks).
+  This is what caught a real bug: `initTranslation()` installs `_` into the
+  calling module's globals, not into builtins, so the earlier fallback was
+  quietly replacing NVDA's translation function.
+- The plugin loads, starts the engine, opens the demo, plays the game loop,
+  scores a hit for a player who turns and aims, scores nothing for a player who
+  can only turn, and shuts everything down again (`tests/test_plugin.py`,
+  11 tests, NVDA and wx stubbed, real engine).
 - Coordinate conversions, listener orientation vectors, and the rule that a
   panning-only player cannot lock an elevated target (`tests/test_math.py`).
 
 Not verified, because there is no Windows and no NVDA here:
 
-- Loading the add-on inside NVDA and hearing it.
+- A real NVDA process on Windows loading the add-on and making a sound. The
+  loader test above is the closest substitute: it runs NVDA's own loading code,
+  but not NVDA's process, its wx GUI, or its audio session.
 - Real device latency on Windows, and whether the shipped `alsoft.ini` values
   suit a slow laptop.
 - Whether NVDA's ducking and sound split treat this stream as expected.
@@ -162,6 +177,8 @@ build_addon.py                zips addon/ into an .nvda-addon
 python3 tests/test_math.py        # coordinates and game rules, no audio
 python3 tests/test_wav.py         # wav decoding and loading
 python3 tests/test_plugin.py      # plugin + demo + engine, NVDA stubbed
+python3 tests/test_nvda_load.py   # NVDA's real loader, on the built package
+python3 tests/audit_nvda_api.py   # every NVDA symbol we use, checked in source
 python3 tests/check_spatial.py    # renders audio and measures the cues
 python3 tests/bench_calls.py      # API call cost
 ```
