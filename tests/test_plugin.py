@@ -173,6 +173,17 @@ class PluginTests(unittest.TestCase):
 		self.plugin._sweep = None
 		self.assertTrue(self.plugin_module.engine.is_ready())
 
+	def test_hrtf_warning(self):
+		"""A silent downgrade to plain panning has to be reported: without
+		HRTF the demo cannot be solved, and the user would blame the add-on."""
+		engine = self.plugin_module.engine
+		self.assertIsNone(self.plugin_module.hrtf_note())
+		real_stats = engine.stats
+		engine.stats = lambda: {"ready": True, "hrtf": "disabled"}
+		self.addCleanup(setattr, engine, "stats", real_stats)
+		note = self.plugin_module.hrtf_note()
+		self.assertIn("without HRTF", note)
+
 	def test_sound_split_warning(self):
 		config = self.plugin_module.config
 		config.conf["audio"]["soundSplitState"] = 0

@@ -1,0 +1,31 @@
+{
+	"addonId": "positionalAudio",
+	"channel": "stable",
+	"addonVersionNumber": {
+		"major": 0,
+		"minor": 1,
+		"patch": 2
+	},
+	"addonVersionName": "0.1.2",
+	"displayName": "Positional audio engine",
+	"publisher": "Arvin",
+	"description": "Real positional audio for NVDA. Gives any add-on panning plus distance and elevation over headphones. Includes a demo game that only works if the positioning is real.",
+	"homepage": "https://github.com/blinddevs/nvda-positional-audio",
+	"minNVDAVersion": {
+		"major": 2026,
+		"minor": 1,
+		"patch": 0
+	},
+	"lastTestedVersion": {
+		"major": 2026,
+		"minor": 3,
+		"patch": 0
+	},
+	"URL": "https://github.com/blinddevs/nvda-positional-audio/releases/download/v0.1.2/positionalAudio-0.1.2.nvda-addon",
+	"sha256": "B4F8C88433A9290945F1B104CA1AF354068A07D70CD3181ACC60E6FC37B845AB",
+	"sourceURL": "https://github.com/blinddevs/nvda-positional-audio",
+	"license": "MIT",
+	"licenseURL": "https://github.com/blinddevs/nvda-positional-audio/blob/main/LICENSE",
+	"changelog": "First public release.\n\n- Positional audio engine for other add-ons: play a mono wav at a point in space, move it while it plays, loop it, stop it, and set where the listener is and which way they face.\n- OpenAL Soft 1.24.3 bundled unmodified for Win64 and loaded at runtime, so HRTF, distance and elevation work with nothing installed on the user's machine.\n- Demo game on NVDA+alt+p: a drone circles you at varying height, and you turn and aim by ear to fire at it.\n- Audio check on NVDA+alt+shift+p: a sound circles you, then goes over your head and under your feet.\n- Says so when the engine is running without HRTF, instead of leaving a demo that cannot be solved.",
+	"translations": []
+}

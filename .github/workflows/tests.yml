@@ -16,7 +16,7 @@ jobs:
       # OpenAL Soft, so the engine can render to a file and the spatial tests
       # can measure what it produced.
       - name: Install OpenAL Soft
-        run: sudo apt-get update && sudo apt-get install -y libopenal1
+        run: sudo apt-get update && sudo apt-get install -y libopenal1 libopenal-data
       - name: Install Python dependencies
         run: pip install numpy configobj
       - name: Build the add-on

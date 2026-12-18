@@ -58,6 +58,25 @@ def sound_split_note():
 	return None
 
 
+def hrtf_note():
+	"""Return a warning if the engine is running without HRTF.
+
+	Without HRTF the engine still pans and attenuates, but there is no
+	front, back or height, so the demo cannot be solved and a user would
+	think the add-on is broken. Say so instead.
+	"""
+	if not engine.is_ready():
+		return None
+	status = engine.stats()["hrtf"]
+	if status == "enabled":
+		return None
+	return (
+		"Positional audio is running without HRTF (status: %s). Sounds will "
+		"pan left and right, but you will not hear front, back or height. "
+		"Check for an alsoft.ini on this machine that turns HRTF off." % status
+	)
+
+
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	scriptCategory = "Positional audio"
 
@@ -96,6 +115,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self._frame is not None:
 			self._frame.focus()
 			return
+		note = hrtf_note()
+		if note:
+			ui.message(note)
 		self._frame = demo.DemoFrame(on_close=self.on_demo_closed)
 		self._frame.CentreOnScreen()
 		self._frame.Show()
@@ -122,6 +144,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			)
 			return
 		note = sound_split_note()
+		if note:
+			ui.message(note)
+		note = hrtf_note()
 		if note:
 			ui.message(note)
 		self._sweep = check.run()
