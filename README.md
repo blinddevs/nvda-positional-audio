@@ -28,6 +28,13 @@ machine that built it has neither. See [What was verified](#what-was-verified).
 Keys: `NVDA+alt+p` demo, `NVDA+alt+shift+p` audio check. Both are also in the
 NVDA Tools menu.
 
+## Tutorial and example
+
+`docs/tutorial.txt` is a plain text guide for another add-on's author: what the
+engine does, how to depend on it, the API with a line by line example, the
+traps, and what is not there yet. `examples/positionalExample` is a complete
+add-on of one file that uses it, built with `python3 examples/build_example.py`.
+
 ## API for add-on authors
 
 ```python

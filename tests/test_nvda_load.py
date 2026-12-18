@@ -231,7 +231,12 @@ class NvdaLoadTests(unittest.TestCase):
 
 		subprocess.run([sys.executable, os.path.join(ROOT, "build_addon.py")], check=True)
 		dist = os.path.join(ROOT, "dist")
-		bundles = [n for n in os.listdir(dist) if n.endswith(".nvda-addon")]
+		bundles = [
+			n for n in os.listdir(dist)
+			if n.startswith("positionalAudio-") and n.endswith(".nvda-addon")
+		]
+		if not bundles:
+			raise SystemExit("no positionalAudio bundle in %s" % dist)
 		bundle = os.path.join(dist, sorted(bundles)[-1])
 		cls.install_root = tempfile.mkdtemp(prefix="nvda-addons-")
 		cls.addon_dir = os.path.join(cls.install_root, "positionalAudio")

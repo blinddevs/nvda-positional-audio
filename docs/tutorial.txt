@@ -1,0 +1,339 @@
+POSITIONAL AUDIO FOR NVDA: A GUIDE FOR ADD-ON DEVELOPERS
+=========================================================
+
+This is for you if you write NVDA add-ons and want sound to come from a place
+in space instead of from a left or right speaker. Everything here is tested
+except where it says otherwise. The engine add-on is called "Positional audio
+engine", its module is positionalAudio, and the working example described
+below is in the same repository under examples/positionalExample.
+
+
+1. WHAT THE ENGINE DOES, AND WHAT IT NEEDS
+------------------------------------------
+
+It gives a sound a position around the listener: left or right, in front or
+behind, above or below, near or far. It renders that with HRTF, the same idea
+as a binaural recording, so with headphones a sound in front of you is heard
+in front of you rather than in both ears at once.
+
+What you can do with it:
+
+- load a mono wav and play it at a point in space;
+- move that sound while it plays;
+- loop it, set its gain and pitch, and stop it;
+- tell the engine where the listener is and which way they face;
+- tune how fast sounds fade with distance.
+
+What it needs:
+
+- NVDA 2026.1 or later. That is the first 64-bit release, and the engine
+  ships a 64-bit OpenAL Soft library.
+- Headphones, for the front, back and height cues. On speakers you still get
+  panning and level, but front and back are the same sound.
+- NVDA's sound split off. Sound split pushes other audio into one channel,
+  which destroys the panning. The engine add-on warns about this itself, and
+  your add-on can too (see section 4).
+- No installation beyond the add-on: OpenAL Soft is bundled inside it.
+
+One thing worth knowing before you design anything: the engine opens its own
+audio output on the Windows default device. NVDA's own audio device setting
+does not move it. If a user has NVDA set to a different device from the
+Windows default, speech and your sound will come out of different places.
+
+
+2. INSTALLING IT AS A DEPENDENCY
+--------------------------------
+
+Install the "Positional audio engine" add-on the normal way. Your add-on then
+uses it by importing it.
+
+There is no dependency field in an NVDA add-on manifest. The keys NVDA reads
+are name, summary, description, author, version, changelog,
+minimumNVDAVersion, lastTestedNVDAVersion, url, docFileName, and the three
+dictionary tables. Nothing like "requires". So you cannot declare the
+dependency, and you do three other things instead:
+
+1. Say it in your own description and in your add-on's readme, using the exact
+   name a user can search for: "Requires the Positional audio engine add-on."
+2. Set your own minimumNVDAVersion to 2026.1.0 as well, since the engine
+   cannot run on anything older.
+3. Check at runtime, and if it is missing, tell the user what to install
+   rather than failing with a traceback.
+
+The import looks like this, and it is the only line that knows the engine is a
+separate add-on:
+
+    try:
+        from globalPlugins.positionalAudio import engine as pa
+    except ImportError:
+        pa = None
+
+If the user has the add-on installed but disabled, the import fails the same
+way. Treat both cases as "not available" and say so.
+
+Do not copy the engine into your own add-on. Two copies of the OpenAL library
+in one NVDA process means two audio devices and two versions of the same
+state, and you will get bugs nobody can reproduce.
+
+
+3. THE API, WITH A WORKING EXAMPLE
+----------------------------------
+
+The example add-on is one file, about 130 lines with comments, at
+examples/positionalExample/globalPlugins/positionalExample.py. It plays a tone
+that circles the listener for six seconds and stops. Here is the part that
+matters, with a line of explanation for each call.
+
+    import math
+    import threading
+    import time
+
+    import globalPluginHandler
+    import ui
+    import wx
+    from scriptHandler import script
+
+    try:
+        from globalPlugins.positionalAudio import engine as pa
+    except ImportError:
+        pa = None
+
+    class GlobalPlugin(globalPluginHandler.GlobalPlugin):
+
+        @script(description="Circles a tone around you", gesture="kb:NVDA+alt+e")
+        def script_circle(self, gesture):
+            if pa is None:
+                ui.message("This needs the Positional audio engine add-on.")
+                return
+            if not pa.is_ready():
+                try:
+                    pa.init()
+                except pa.AudioError as error:
+                    ui.message("Positional audio could not start: %s" % error)
+                    return
+            threading.Thread(target=self.circle, daemon=True).start()
+
+        def circle(self):
+            pa.make_current()
+            sound = pa.from_samples(tone(), 22050, "circle")
+            voice = sound.play(x=2.0, y=0.0, z=0.0, loop=True, gain=0.8)
+            for step in range(300):
+                angle = 2 * math.pi * step / 300
+                voice.move(
+                    x=math.cos(angle) * 2.0,
+                    y=math.sin(angle) * 2.0,
+                    z=0.0,
+                )
+                time.sleep(0.02)
+            voice.stop()
+            wx.CallAfter(ui.message, "Circle finished.")
+
+Line by line:
+
+    pa is None                  the engine add-on is not installed or is
+                                disabled; tell the user and stop.
+    pa.is_ready()               False if the engine failed to start at NVDA
+                                startup, for example because there was no
+                                audio device.
+    pa.init()                   start it yourself. Safe to call when it is
+                                already running; it does nothing then. Wrap
+                                it in try/except pa.AudioError, because it
+                                raises if no audio device can be opened.
+    pa.make_current()           bind the OpenAL context to this thread. Only
+                                needed on a thread other than the one that
+                                called init(). See the traps in section 4.
+    pa.from_samples(...)        build a sound from a list of floats between
+                                -1 and 1. Use pa.load("path.wav") for a file.
+                                Do this once, not per play.
+    sound.play(x=2.0, ...)      play it two metres to the listener's right.
+                                Returns a voice, which is one playing copy.
+    voice.move(...)             move that copy. Omitted axes keep their
+                                current value, so voice.move(z=1.0) only
+                                changes the height.
+    voice.stop()                stop it and give the voice back to the pool.
+                                Always do this, even on an error path.
+
+The rest of the API, briefly:
+
+    pa.init(max_sources=64, hrtf=True)   start; the pool size and whether to
+                                         use HRTF are set here and nowhere
+                                         else.
+    pa.shutdown()                        stop everything and release the
+                                         device. Destroys every sound.
+    pa.is_ready()                        is it running.
+    pa.make_current()                    bind the context to this thread.
+    pa.load(path)                        a mono PCM wav, any sample rate.
+    pa.from_samples(samples, rate)       build a sound from floats.
+    sound.play(x, y, z, gain, loop, pitch)   a new voice at that position.
+    sound.stop_all()                     stop every voice of this sound.
+    sound.duration                       length in seconds.
+    voice.move(x, y, z)                  absolute position.
+    voice.move_by(dx, dy, dz)            relative move.
+    voice.position                       current position, as a tuple.
+    voice.gain                          0.0 to 1.0, and above 1.0 if you must.
+    voice.pitch                         playback rate, 1.0 is normal.
+    voice.set_loop(True or False)       change looping while it plays.
+    voice.playing                       True while it is still sounding.
+    voice.stop()                        stop and release.
+    pa.listener.set_pose(x, y, z, yaw, pitch)   where the player is and which
+                                         way they face. Every argument is
+                                         optional.
+    pa.listener.move_by(dx, dy, dz)      move the listener.
+    pa.listener.turn(dyaw, dpitch)       turn the listener.
+    pa.listener.master_gain              everything at once.
+    pa.listener.reset()                  back to the origin, facing forward.
+    pa.set_distance_model(rolloff, reference_distance, max_distance)
+                                         how fast sounds fade. Defaults are
+                                         1.0, 1.0 and 100 metres.
+    pa.stats()                           a dict with ready, renderer, hrtf,
+                                         hrtf_specifier, voices and
+                                         free_voices. Print it when a user
+                                         reports silence.
+
+Coordinates, which is the part people get wrong:
+
+    x        metres to the listener's right
+    y        metres in front of the listener at yaw 0
+    z        metres above the listener
+    yaw      degrees clockwise from straight ahead. yaw 90 means the listener
+             has turned to their right, so a sound at x=2 is now straight
+             ahead of them.
+    pitch    degrees up or down. Positive is up.
+
+Two exceptions you will see:
+
+    pa.AudioError          something went wrong and the call did not happen.
+                           The voice pool being full is one cause.
+    pa.AudioUnavailable    no audio device could be opened. This is a
+                           subclass of AudioError, so catching AudioError
+                           catches both.
+
+
+4. THE TRAPS
+------------
+
+Threads. OpenAL binds its context per thread. The thread that called init(),
+which is NVDA's main thread if you let the engine add-on start it, is already
+bound. Any other thread, such as a game loop, must call pa.make_current() once
+before its first engine call, or its calls go nowhere and you get silence with
+no error. Do not call init() or shutdown() from a background thread while
+another thread is playing.
+
+Device changes. The engine does not listen for the audio device changing. If
+the user unplugs headphones or switches the Windows default device, sound may
+stop, or may keep going to the old device, depending on what Windows does with
+the stream. The recovery is pa.shutdown() and then pa.init(), after which you
+must create your sounds again, because shutdown destroys them. This has not
+been tested on Windows by the author of the engine, so treat it as the
+plausible recovery rather than a guarantee, and do not design a feature that
+depends on seamless device switching.
+
+Sound split. NVDA's sound split can push audio that is not NVDA's speech into
+one channel, which flattens the panning completely. You cannot turn it off for
+the user, but you can warn them once. The engine add-on exposes the check it
+uses itself:
+
+    try:
+        from globalPlugins.positionalAudio import sound_split_note
+    except ImportError:
+        sound_split_note = None
+
+    note = sound_split_note() if sound_split_note else None
+    if note:
+        ui.message(note)
+
+It returns a sentence to speak, or None when sound split is off. Say it once,
+when your feature starts, not with every sound.
+
+Failing gracefully. Three separate things can be missing, and they need
+different words to the user:
+
+    the add-on        the import failed. Name the add-on to install.
+    the engine        pa.is_ready() is False. Try pa.init() and catch
+                      pa.AudioError.
+    the device        init() raised AudioUnavailable. Tell them there is no
+                      audio output device.
+
+The voice pool. There are 64 voices by default. Every play() takes one and
+every stop() gives it back. If all 64 are busy, play() raises AudioError
+rather than silently dropping the sound. Load each sound once and reuse it;
+stop voices you are finished with; call sound.stop_all() when the user leaves
+the screen your sounds belong to.
+
+Mono only. A positional sound has to be mono, because a stereo file cannot be
+placed at a point. Stereo wav files are averaged down to mono, which throws
+away their stereo image, so do that conversion yourself if it matters. 8, 16,
+24 and 32-bit PCM wav files are supported. Compressed formats are not; decode
+to wav first.
+
+Memory. Loading a wav decodes the whole thing into memory. Short effects are
+fine; a five minute file is tens of megabytes. This is not a music player.
+
+Gain and pitch are per voice, not per sound. Two voices of the same sound can
+have different gains and pitches at the same time, which is usually what you
+want for footsteps.
+
+
+5. WHAT IS NOT THERE YET
+------------------------
+
+So that nobody designs around something that does not exist. Note that
+elevation is not on this list: the z axis and the listener's pitch work, and
+that is what HRTF buys you.
+
+- Doppler. Voices have no velocity, so a sound passing you does not shift in
+  pitch. Fake it with voice.pitch if you need the effect.
+- Occlusion and reverb. There is no wall between you and a sound, and no room.
+  OpenAL's EFX extension is not exposed.
+- Streaming. Whole files are decoded into memory.
+- Persistent or ambient sources. There is no notion of a source that always
+  exists; a looping voice is the closest thing, and it still occupies a pool
+  slot.
+- Device change handling, as above.
+- Fades and gain ramps. Set voice.gain from a timer yourself.
+- Turning HRTF on or off after init, or choosing an HRTF profile.
+- Per-source directivity or cones. A sound radiates equally in all directions.
+- More than one listener. There is one listener: the player.
+- Stereo or multichannel positioned sources.
+- Ambisonics and positional music.
+
+
+6. CHECKING YOUR WORK
+---------------------
+
+pa.stats() tells you what actually happened:
+
+    {'ready': True, 'renderer': 'OpenAL Soft', 'hrtf': 'enabled',
+     'hrtf_specifier': 'default-44100', 'voices': 64, 'free_voices': 63}
+
+If hrtf is "disabled" or "denied", the spatialisation is plain panning and the
+user will not hear front from back. "denied" usually means an alsoft.ini on
+the machine turned HRTF off.
+
+For a quick human check, the engine add-on itself has one: NVDA+alt+shift+p
+plays a sound that circles the listener, then goes over their head and under
+their feet. If that sounds flat to a user, their headphones, their ears or
+their settings are the problem, not your code.
+
+If you want automated tests without a sound card, OpenAL Soft can write its
+output to a wav file instead of a device. Set the environment variables
+ALSOFT_DRIVERS=wave and ALSOFT_CONF to a small ini containing
+
+    [wave]
+    file = /tmp/out.wav
+
+before the engine starts, then compare the two channels of the result. The
+engine's own test suite does exactly this; see tests/render.py and
+tests/check_spatial.py in the repository.
+
+
+7. LICENCES
+-----------
+
+The engine add-on's own code is MIT. It bundles OpenAL Soft, which is LGPL 2
+or later and is loaded at runtime as an unmodified DLL, so your add-on can
+stay under whatever licence you like as long as you do not redistribute the
+engine's files. If you do redistribute any part of it, carry NOTICE.md and
+lib/COPYING.openal-soft.txt with it.
+
+The repository: https://github.com/blinddevs/nvda-positional-audio

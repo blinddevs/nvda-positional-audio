@@ -35,8 +35,8 @@ class BuildError(Exception):
 	pass
 
 
-def read_manifest():
-	path = os.path.join(ADDON, "manifest.ini")
+def read_manifest(addon_dir=ADDON):
+	path = os.path.join(addon_dir, "manifest.ini")
 	with open(path, "rb") as f:
 		raw = f.read()
 	if raw.startswith(b"\xef\xbb\xbf"):
@@ -98,34 +98,34 @@ def check_layout(files):
 		raise BuildError("the package contains compiled Python or cache files")
 
 
-def collect():
+def collect(addon_dir=ADDON):
 	"""Relative paths to package, manifest first."""
-	manifest = os.path.join(ADDON, "manifest.ini")
+	manifest = os.path.join(addon_dir, "manifest.ini")
 	if not os.path.isfile(manifest):
 		raise BuildError("no manifest at %s" % manifest)
 	entries = ["manifest.ini"]
-	for root, dirs, names in os.walk(ADDON):
+	for root, dirs, names in os.walk(addon_dir):
 		dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
 		for name in sorted(names):
 			if name.endswith(SKIP_SUFFIX) or name == "manifest.ini":
 				continue
 			full = os.path.join(root, name)
-			entries.append(os.path.relpath(full, ADDON).replace(os.sep, "/"))
+			entries.append(os.path.relpath(full, addon_dir).replace(os.sep, "/"))
 	return entries
 
 
-def build():
-	if not os.path.isdir(ADDON):
-		raise BuildError("no addon directory at %s" % ADDON)
-	values = check_manifest(read_manifest())
-	entries = collect()
+def build(addon_dir=ADDON, dist=DIST, prefix="positionalAudio"):
+	if not os.path.isdir(addon_dir):
+		raise BuildError("no addon directory at %s" % addon_dir)
+	values = check_manifest(read_manifest(addon_dir))
+	entries = collect(addon_dir)
 	check_layout(set(entries))
 
-	os.makedirs(DIST, exist_ok=True)
-	target = os.path.join(DIST, "positionalAudio-%s.nvda-addon" % values["version"])
+	os.makedirs(dist, exist_ok=True)
+	target = os.path.join(dist, "%s-%s.nvda-addon" % (prefix, values["version"]))
 	with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
 		for relative in entries:
-			archive.write(os.path.join(ADDON, relative.replace("/", os.sep)), relative)
+			archive.write(os.path.join(addon_dir, relative.replace("/", os.sep)), relative)
 
 	# Read the result back and check it the way NVDA will find it.
 	with zipfile.ZipFile(target) as archive:

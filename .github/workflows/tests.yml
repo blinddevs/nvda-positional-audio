@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # OpenAL Soft, so the engine can render to a file and the spatial tests
+      # can measure what it produced.
+      - name: Install OpenAL Soft
+        run: sudo apt-get update && sudo apt-get install -y libopenal1
+      - name: Install Python dependencies
+        run: pip install numpy configobj
+      - name: Build the add-on
+        run: python3 build_addon.py
+      - name: Build the example add-on
+        run: python3 examples/build_example.py
+      - name: Manifest and layout
+        run: python3 tests/test_manifest.py
+      - name: Coordinate maths and game rules
+        run: python3 tests/test_math.py
+      - name: Wav loading
+        run: python3 tests/test_wav.py
+      - name: Plugin, demo and engine
+        run: python3 tests/test_plugin.py
+      - name: Example add-on
+        run: python3 tests/test_example.py
+      # These two fetch the NVDA source they check against.
+      - name: NVDA's own plugin loader
+        run: python3 tests/test_nvda_load.py
+      - name: NVDA API surface
+        run: python3 tests/audit_nvda_api.py
+      - name: NVDA's own bundle validation
+        run: python3 tests/validate_bundle.py dist/positionalAudio-*.nvda-addon
+      - name: Rendered spatial measurements
+        run: python3 tests/check_spatial.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: addons
+          path: dist/*.nvda-addon
