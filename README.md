@@ -9,8 +9,9 @@ position in space, with HRTF so the front, the back and the height are
 audible over ordinary headphones, and it exposes that to any other add-on.
 
 Status: builds and runs, verified on Linux against the same OpenAL Soft code
-that ships for Windows. Not yet run inside NVDA on Windows, because the
-machine that built it has neither. See [What was verified](#what-was-verified).
+that ships for Windows. Tested on Windows with NVDA installed: NVDA+Alt+P
+plays the demo and NVDA+Alt+Shift+P runs the sound check, and both work as
+expected. See [What was verified](#what-was-verified).
 
 ## What you get
 
@@ -150,11 +151,8 @@ Also verified:
 - Coordinate conversions, listener orientation vectors, and the rule that a
   panning-only player cannot lock an elevated target (`tests/test_math.py`).
 
-Not verified, because there is no Windows and no NVDA here:
+Not verified here, on the machine that builds this:
 
-- A real NVDA process on Windows loading the add-on and making a sound. The
-  loader test above is the closest substitute: it runs NVDA's own loading code,
-  but not NVDA's process, its wx GUI, or its audio session.
 - Real device latency on Windows, and whether the shipped `alsoft.ini` values
   suit a slow laptop.
 - Whether NVDA's ducking and sound split treat this stream as expected.
