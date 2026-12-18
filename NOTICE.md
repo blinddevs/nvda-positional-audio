@@ -2,7 +2,7 @@
 
 ## OpenAL Soft
 
-Files: `addon/lib/win64/soft_oal.dll`, `addon/lib/win32/soft_oal.dll`
+Files: `addon/lib/win64/soft_oal.dll`
 
 - Version: 1.24.3, released 2025-03-30
 - Upstream: https://openal-soft.org/ , https://github.com/kcat/openal-soft
@@ -12,7 +12,6 @@ Files: `addon/lib/win64/soft_oal.dll`, `addon/lib/win32/soft_oal.dll`
   `openal-soft-1.24.3-bin.zip`
 - SHA-256:
   - win64/soft_oal.dll: `4f7f49003562e1056fd0f25274d021d94e9eaceb9b0c5eba9c3df5123e4e355d`
-  - win32/soft_oal.dll: `1b94dfada7c78a14a58106f75e8876c84c85881fd7a83941ce7e9033f3109adf`
 - Upstream readme shipped alongside: `addon/lib/README.openal-soft.txt`
 
 The add-on loads this library at runtime with `ctypes`, by absolute path, and

@@ -39,9 +39,9 @@ What was rejected, and why:
 | Our own panner in Python | MIT | Cannot produce interaural time differences or pinna cues without a filter set, and would fight the GIL |
 | Windows XAudio2 / DirectSound directly | n/a | No HRTF, and much more code for the same result |
 
-Costs of the choice, stated plainly: the add-on carries a 3 MB DLL per
-architecture, LGPL obligations apply to redistribution, and the HRTF cue is
-personal to the listener.
+Costs of the choice, stated plainly: the add-on carries a 3 MB DLL, LGPL
+obligations apply to redistribution, and the HRTF cue is personal to the
+listener.
 
 ## 2. The API
 
@@ -188,6 +188,30 @@ lazy annotations (`baseObject.py` refers to a name defined later in the file),
 so it will not import on Python 3.13 the way the release does. Auditing against
 the release branch is the meaningful check; `master` is kept as an early
 warning.
+
+### The install failure, and what actually caused it
+
+Arvin's NVDA refused the first build with "Failed to open add-on package file
+... missing file or invalid file format". Running NVDA's own
+`addonHandler.AddonBundle` on the artifact reproduced it, and the manifest
+validator gave the reason: `VdtTypeError` on `description`.
+
+That value contained commas. NVDA reads the manifest with ConfigObj, and
+ConfigObj parses a comma-separated value as a list of strings, so the `string()`
+validator rejected it and `AddonBundle` raised `AddonError("Manifest file has
+errors.")`. The zip layout was fine the whole time: `manifest.ini` at the root,
+no stray files, no compiled Python. Nothing about the download was wrong either.
+
+The fixes: the description has no commas; `build_addon.py` refuses to build a
+manifest whose values would parse as lists, checks the layout, and reads the
+finished archive back; `tests/test_manifest.py` covers the comma trap; and
+`tests/validate_bundle.py` runs NVDA's real bundle and manifest validation on
+the artifact, which now reports no manifest errors and a compatible add-on.
+
+Two changes came with it. `minimumNVDAVersion` went from 2025.1.0 to 2026.1.0,
+and the Win32 DLL was dropped: NVDA 2026.1 and later are 64-bit only, so a
+32-bit DLL can never be loaded, and claiming 2025.x support was a claim nothing
+here tested. The package is now 1.3 MB instead of 2.7 MB.
 
 What this still cannot prove: that NVDA's wx GUI creates the demo window, that
 NVDA's audio session mixes with ours on Windows, and that anything is audible.

@@ -1,6 +1,6 @@
-__pycache__/
 *.pyc
-dist/
 *.wav
 *.wav.ini
+__pycache__/
+dist/
 tests/.nvda_src/

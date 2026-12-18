@@ -21,8 +21,9 @@ machine that built it has neither. See [What was verified](#what-was-verified).
   aim up and down, press space when it sounds straight ahead.
 - **Audio check**: a sound circles you, then goes over your head and under
   your feet, so you can hear whether your headphones carry the space.
-- **Bundled OpenAL Soft** (Win64 and Win32, unmodified), so nothing has to be
-  installed on the user's machine.
+- **Bundled OpenAL Soft** (Win64, unmodified), so nothing has to be installed
+  on the user's machine. NVDA 2026.1 and later are 64-bit only, which is why
+  that is the only build shipped and why the manifest requires 2026.1.0.
 
 Keys: `NVDA+alt+p` demo, `NVDA+alt+shift+p` audio check. Both are also in the
 NVDA Tools menu.
@@ -116,7 +117,6 @@ OpenAL Soft's file-writer backend and measures the result:
 Also verified:
 
 - `soft_oal.dll` for Win64 is a 64-bit binary (PE machine 0x8664, 2.9 MB) and
-  exports all 19 OpenAL functions the engine calls. Same for Win32.
 - **Loaded by NVDA's own loader.** The built `.nvda-addon` is unpacked like an
   install, and `globalPluginHandler.listPlugins()` and `initialize()` from the
   NVDA `release-2026.3.2` source find the plugin, instantiate it, register both
@@ -130,6 +130,12 @@ Also verified:
   This is what caught a real bug: `initTranslation()` installs `_` into the
   calling module's globals, not into builtins, so the earlier fallback was
   quietly replacing NVDA's translation function.
+- **NVDA's own bundle validation accepts the package.**
+  `addonHandler.AddonBundle` and `AddonManifest` from `release-2026.3.2`, run
+  on the built artifact, parse the manifest with no errors and report the
+  add-on compatible with NVDA 2026.3.2 (`tests/validate_bundle.py`). This is
+  the check that reproduced, and then fixed, the install failure of the first
+  build: see [Packaging](#packaging).
 - The plugin loads, starts the engine, opens the demo, plays the game loop,
   scores a hit for a player who turns and aims, scores nothing for a player who
   can only turn, and shuts everything down again (`tests/test_plugin.py`,
@@ -163,7 +169,6 @@ addon/
     sounds.py                 demo sounds, generated in code
   lib/
     win64/soft_oal.dll        OpenAL Soft 1.24.3, unmodified
-    win32/soft_oal.dll
     alsoft.ini                optional tuning
     COPYING.openal-soft.txt   LGPL 2.1
 docs/design.md                the engine choice, latency and coexistence notes
@@ -171,14 +176,34 @@ tests/                        see below
 build_addon.py                zips addon/ into an .nvda-addon
 ```
 
+## Packaging
+
+NVDA reads `manifest.ini` with ConfigObj, and ConfigObj parses a value that
+contains commas as a **list**. A description with commas in it therefore
+fails NVDA's manifest validator, and the installer reports "missing file or
+invalid file format" for a package whose zip layout is perfectly good. The
+first build of this add-on did exactly that.
+
+So `build_addon.py` refuses to build a manifest whose values would parse as
+lists, checks that `manifest.ini` is at the archive root and is the first
+entry, rejects stray top-level entries and compiled Python, and reads the
+finished archive back. For the authoritative check, run NVDA's own code on
+the artifact:
+
+```
+python3 tests/validate_bundle.py dist/positionalAudio-0.1.1.nvda-addon
+```
+
 ## Tests
 
 ```
 python3 tests/test_math.py        # coordinates and game rules, no audio
 python3 tests/test_wav.py         # wav decoding and loading
+python3 tests/test_manifest.py     # manifest and package layout, no NVDA needed
 python3 tests/test_plugin.py      # plugin + demo + engine, NVDA stubbed
 python3 tests/test_nvda_load.py   # NVDA's real loader, on the built package
 python3 tests/audit_nvda_api.py   # every NVDA symbol we use, checked in source
+python3 tests/validate_bundle.py dist/*.nvda-addon  # NVDA's own validation
 python3 tests/check_spatial.py    # renders audio and measures the cues
 python3 tests/bench_calls.py      # API call cost
 ```
