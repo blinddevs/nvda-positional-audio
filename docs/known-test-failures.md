@@ -29,3 +29,16 @@ The demo opens, the frame exists and the timer is running, but nothing captured 
 contains the word "drone". Not established yet whether the demo's wording changed, or whether the
 speech stand-in is not capturing what the demo says. Both are worth checking before changing
 either the test or the demo, and neither has been changed.
+
+## Both now pass, checked again on 22 December 2026
+
+Neither failure below reproduces. On a Linux machine with no NVDA installed, from a clean
+`git archive` of main (no `dist/`, no `tests/.nvda_src/`, no `.wav` files) and again in a working
+tree, `tests/test_nvda_load.py` passes its 2 tests and `tests/test_plugin.py` passes all 12,
+including `test_nvda_finds_and_initialises_the_plugin` and
+`test_demo_opens_and_speaks_instructions`. The `tests` workflow, which runs the same files on
+Python 3.12, is green on the commit that adds this note.
+
+Neither test file has changed since 19 December, so the analysis below was most likely of a local
+state rather than of main. Nothing has been loosened, skipped or changed to make them pass; this
+note is here so the record is not a claim of a failure that no longer exists.
