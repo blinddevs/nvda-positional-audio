@@ -24,9 +24,18 @@ Licence: **LGPL 2 or later**, not GPL. That matters twice:
   links to it to keep its own licence, provided the library can be replaced.
   This add-on loads the DLL at runtime by absolute path with `ctypes`, which
   is dynamic linking, and ships the DLL unmodified with its licence text and
-  a pointer to the source. The add-on's own code stays MIT.
+  a pointer to the source.
 - NVDA is GPL 2, and the add-on development guide asks for third-party code
   with GPL-2-compatible licences. LGPL 2 is compatible, MIT is compatible.
+
+The engine's own code started out all MIT. The add-on store review pointed
+out what the development guide implies: an add-on is a derived work of NVDA,
+so the part that imports NVDA has to be GPL 2 or later. So the licence is now
+split by file. The engine (`engine.py`, `sounds.py`) imports nothing from
+NVDA and stays MIT, and anyone may reuse it under MIT alone. The plugin, the
+demo, the audio check and the help file are GPL 2 or later. MIT is compatible
+with the GPL, so the engine travels inside a GPL package. `LICENSE` states
+the split and every source file names its licence on its second line.
 
 What was rejected, and why:
 

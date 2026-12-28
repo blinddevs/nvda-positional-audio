@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Part of the engine: it does not import NVDA. See LICENSE-MIT.
 """Real positional audio for NVDA add-ons, on top of OpenAL Soft.
 
 The engine keeps a small, game-shaped API:

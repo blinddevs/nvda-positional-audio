@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """How long the API calls themselves take, which is the part the engine adds
 on top of the audio device's own latency.
 

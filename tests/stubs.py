@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Fake NVDA and wx modules, so the add-on can be imported and driven on a
 Linux box with no screen reader and no Windows.
 

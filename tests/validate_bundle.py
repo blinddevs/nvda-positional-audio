@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Validate an .nvda-addon with NVDA's own code, not with a guess.
 
 NVDA opens a bundle with `addonHandler.AddonBundle(path)`, which is what

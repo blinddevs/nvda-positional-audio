@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Part of the engine: it does not import NVDA. See LICENSE-MIT.
 """Sounds for the demo, generated in code so the add-on ships no audio files.
 
 Every loop is an exact whole number of cycles, so it repeats without a click.

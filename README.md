@@ -166,6 +166,7 @@ Not verified here, on the machine that builds this:
 addon/
   manifest.ini
   doc/en/readme.html          add-on help, shown from NVDA
+  doc/en/LICENSE.txt          written into the package by build_addon.py
   globalPlugins/positionalAudio/
     __init__.py               the plugin: menu, gestures, lifecycle
     engine.py                 the OpenAL Soft engine and its public API
@@ -179,6 +180,8 @@ addon/
 docs/design.md                the engine choice, latency and coexistence notes
 tests/                        see below
 build_addon.py                zips addon/ into an .nvda-addon
+LICENSE                       GPL 2 or later, with the file map and the text
+LICENSE-MIT                   MIT, for the engine and the build and test code
 ```
 
 ## Packaging
@@ -196,7 +199,7 @@ finished archive back. For the authoritative check, run NVDA's own code on
 the artifact:
 
 ```
-python3 tests/validate_bundle.py dist/positionalAudio-0.1.1.nvda-addon
+python3 tests/validate_bundle.py dist/positionalAudio-0.1.3.nvda-addon
 ```
 
 ## Tests
@@ -218,9 +221,24 @@ numpy. They use `ALSOFT_DRIVERS=wave`, so no sound card is needed.
 
 ## Licences
 
-- This add-on's own code: MIT, see `LICENSE`.
-- `addon/lib/*/soft_oal.dll`: OpenAL Soft 1.24.3, LGPL 2 or later, unmodified.
-  See `addon/lib/COPYING.openal-soft.txt` and `NOTICE.md`. Source:
+The add-on is dual licensed, file by file, and every source file says which
+on its second line as an SPDX identifier. `LICENSE` is the full statement.
+
+- **GPL 2 or later** for the part that talks to NVDA: `__init__.py`,
+  `demo.py`, `check.py`, `manifest.ini`, `readme.html`, and the example
+  add-on's plugin file. NVDA is GPL 2 or later and an add-on is a derived
+  work of it, so this part has to be. This is the licence the add-on is
+  distributed under.
+- **MIT** for the engine: `engine.py` and `sounds.py`, which do not import
+  NVDA at all, plus the build and test code. Text in `LICENSE-MIT`. MIT is
+  compatible with the GPL, so the engine travels inside a GPL package while
+  staying available under MIT on its own.
+- `addon/lib/*/soft_oal.dll`: OpenAL Soft 1.24.3, LGPL 2 or later, unmodified,
+  loaded at runtime so it stays a replaceable component. See
+  `addon/lib/COPYING.openal-soft.txt` and `NOTICE.md`. Source:
   https://openal-soft.org/
 - The default HRTF dataset inside that DLL is derived from the SADIE II
   database, Apache 2.0.
+
+`build_addon.py` writes `LICENSE` into every package as `doc/en/LICENSE.txt`,
+so an installed add-on carries its terms without the repository.

@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Render one source position to a wav file, with no sound card involved.
 
 This uses OpenAL Soft's file-writer backend (ALSOFT_DRIVERS=wave), so the

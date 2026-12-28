@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Check every NVDA symbol this add-on touches against the real NVDA source.
 
 There is no Windows here, so the add-on cannot be loaded by a running NVDA.

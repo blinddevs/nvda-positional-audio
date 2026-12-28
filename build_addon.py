@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Zip addon/ into an installable .nvda-addon, and refuse to ship a bad one.
 
     python3 build_addon.py
@@ -13,6 +15,11 @@ whole package with "missing file or invalid file format". Commas are legal in
 a value only when the value is quoted, so this refuses to build unless every
 manifest value really is a string.
 
+The licence goes into the package too: LICENSE from the repository root is
+written to doc/en/LICENSE.txt inside the zip, so a user who installs the
+add-on has the terms without going back to the repository. One copy is kept,
+in LICENSE, and the build carries it in.
+
 For the deeper check, `python3 tests/validate_bundle.py <bundle>` runs NVDA's
 own AddonBundle and AddonManifest validation on the built file.
 """
@@ -24,6 +31,8 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ADDON = os.path.join(HERE, "addon")
+LICENCE = os.path.join(HERE, "LICENSE")
+PACKAGE_LICENCE = "doc/en/LICENSE.txt"
 DIST = os.path.join(HERE, "dist")
 SKIP_DIRS = {"__pycache__", ".mypy_cache"}
 SKIP_SUFFIX = (".pyc", ".pyo")
@@ -123,14 +132,20 @@ def build(addon_dir=ADDON, dist=DIST, prefix="positionalAudio"):
 
 	os.makedirs(dist, exist_ok=True)
 	target = os.path.join(dist, "%s-%s.nvda-addon" % (prefix, values["version"]))
+	if not os.path.isfile(LICENCE):
+		raise BuildError("no LICENSE at %s; the package has to carry one" % LICENCE)
+
 	with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
 		for relative in entries:
 			archive.write(os.path.join(addon_dir, relative.replace("/", os.sep)), relative)
+		archive.write(LICENCE, PACKAGE_LICENCE)
 
 	# Read the result back and check it the way NVDA will find it.
 	with zipfile.ZipFile(target) as archive:
 		names = archive.namelist()
 		check_layout(set(names))
+		if PACKAGE_LICENCE not in names:
+			raise BuildError("%s is missing from the package" % PACKAGE_LICENCE)
 		if names[0] != "manifest.ini":
 			raise BuildError("manifest.ini is not the first entry")
 		if archive.testzip() is not None:

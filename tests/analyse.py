@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Analysis helpers for the rendered test files.
 
 OpenAL Soft's file-writer backend emits 32-bit float WAVE_FORMAT_EXTENSIBLE,

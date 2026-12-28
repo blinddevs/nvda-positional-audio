@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
+# This file talks to NVDA, so it is GPL 2 or later. See LICENSE.
 """The demo game: find the drone by ear, face it, fire.
 
 This only works if the positioning is real. A plain left/right panner cannot

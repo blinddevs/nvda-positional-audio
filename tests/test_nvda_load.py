@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Load the built add-on with NVDA's own plugin loading code.
 
 Not a stub of the loader: `globalPluginHandler.py`, `scriptHandler.py` and

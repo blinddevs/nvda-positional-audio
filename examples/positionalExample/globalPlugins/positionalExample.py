@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
+# This file talks to NVDA, so it is GPL 2 or later. See LICENSE.
 """positionalExample: the smallest add-on that uses the positional audio engine.
 
 Press NVDA+alt+e and a tone circles your head for six seconds. Press it again

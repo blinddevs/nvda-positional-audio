@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Prove that the positioning is real, without a sound card and without NVDA.
 
 Each case renders one sound position through OpenAL Soft's file-writer

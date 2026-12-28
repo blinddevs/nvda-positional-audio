@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Coordinate maths and the demo's game rules, with no audio involved."""
 
 import importlib.util

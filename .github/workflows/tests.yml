@@ -25,6 +25,8 @@ jobs:
         run: python3 examples/build_example.py
       - name: Manifest and layout
         run: python3 tests/test_manifest.py
+      - name: Licence headers and the licence in the package
+        run: python3 tests/test_licence.py
       - name: Coordinate maths and game rules
         run: python3 tests/test_math.py
       - name: Wav loading

@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """The package has to survive NVDA's manifest reader, which is ConfigObj.
 
 The failure that prompted these tests: a manifest description containing

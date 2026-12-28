@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
+# This file talks to NVDA, so it is GPL 2 or later. See LICENSE.
 """Positional audio for NVDA.
 
 Global plugin: keeps the engine running, adds a demo game and an audio check,

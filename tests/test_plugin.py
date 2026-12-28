@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Run the real add-on: plugin load, engine start, demo game loop, shutdown.
 
 The NVDA and wx surfaces are stubbed, but the engine is the real engine and

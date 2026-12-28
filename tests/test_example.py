@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """Run the example add-on the way NVDA would, against the real engine.
 
 The two add-ons are laid out in one globalPlugins package, which is what NVDA

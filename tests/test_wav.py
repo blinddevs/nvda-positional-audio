@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+# Build or test code. See LICENSE-MIT.
 """WAV loading: the formats an add-on author is likely to hand the engine."""
 
 import importlib.util
