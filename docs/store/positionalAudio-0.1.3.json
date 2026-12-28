@@ -1,0 +1,31 @@
+{
+	"addonId": "positionalAudio",
+	"channel": "stable",
+	"addonVersionNumber": {
+		"major": 0,
+		"minor": 1,
+		"patch": 3
+	},
+	"addonVersionName": "0.1.3",
+	"displayName": "Positional audio engine",
+	"publisher": "Arvin",
+	"description": "Real positional audio for NVDA. Gives any add-on panning plus distance and elevation over headphones. Includes a demo game that only works if the positioning is real.",
+	"homepage": "https://github.com/blinddevs/nvda-positional-audio",
+	"minNVDAVersion": {
+		"major": 2026,
+		"minor": 1,
+		"patch": 0
+	},
+	"lastTestedVersion": {
+		"major": 2026,
+		"minor": 3,
+		"patch": 0
+	},
+	"URL": "https://github.com/blinddevs/nvda-positional-audio/releases/download/v0.1.3/positionalAudio-0.1.3.nvda-addon",
+	"sha256": "41A85531BAD691209629CAD92D38819FF30C7280D420C4D64C3842B66541A9E7",
+	"sourceURL": "https://github.com/blinddevs/nvda-positional-audio",
+	"license": "GPL v2 or later",
+	"licenseURL": "https://github.com/blinddevs/nvda-positional-audio/blob/main/LICENSE",
+	"changelog": "Licensing release. The add-on does the same as 0.1.2.\n\n- The part of the add-on that talks to NVDA (the plugin, the demo game, the audio check and the help file) is now GPL 2 or later, as the add-on store review asked, because NVDA is GPL 2 or later and an add-on is a derived work of it.\n- The engine stays MIT. It imports nothing from NVDA and can still be reused under MIT on its own.\n- LICENSE states which files are under which licence and carries both texts; every source file names its licence on its second line.\n- The package now carries its licence as doc/en/LICENSE.txt, so an installed add-on has its terms.\n- OpenAL Soft 1.24.3 is still bundled unmodified under LGPL 2 or later.",
+	"translations": []
+}
