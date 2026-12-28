@@ -1,6 +1,6 @@
 {
 	"addonId": "positionalAudio",
-	"channel": "stable",
+	"channel": "dev",
 	"addonVersionNumber": {
 		"major": 0,
 		"minor": 1,

@@ -41,13 +41,24 @@ Publisher
 : `Arvin`
 
 Channel
-: `stable`
+: `dev`
 
 License Name
 : `GPL v2 or later`
 
 License URL
 : `https://github.com/blinddevs/nvda-positional-audio/blob/main/LICENSE`
+
+## Why the channel is dev
+
+The submission guide says that if `lastTestedNVDAVersion` refers to an NVDA
+API version that is not finalised, the channel must be `beta` or `dev`.
+`transform/nvdaAPIVersions.json` lists NVDA 2026.3 as `"experimental": true`,
+and the manifest's `lastTestedNVDAVersion` is 2026.3.0, which is the version
+the add-on was actually tested against. So `dev` it is, and the 0.1.2
+submission used `dev` for the same reason. The add-on can move to `stable`
+in a later version once it has been tested against a released NVDA API
+version, such as 2026.2, and the manifest says so.
 
 ## The licence answer, in one paragraph
 
